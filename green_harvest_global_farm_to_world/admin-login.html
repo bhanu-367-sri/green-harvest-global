@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login | Green Harvest Global</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="auth-page">
+  <div class="auth-box">
+    <a href="index.html" class="back">← Back</a>
+    <div class="logo-small">GH</div>
+    <h2>Admin Login</h2>
+    <p>Manage products, prices, inventory and orders.</p>
+    <form id="adminLoginForm">
+      <label>Admin Email</label>
+      <input id="adminEmail" type="email" required placeholder="admin@greenharvest.com">
+      <label>Password</label>
+      <input id="adminPassword" type="password" required placeholder="Admin@123">
+      <button class="primary-btn" type="submit">Admin Login</button>
+    </form>
+    <div class="demo-note">Demo credentials: admin@greenharvest.com / Admin@123</div>
+  </div>
+  <script>
+    document.getElementById("adminLoginForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPassword").value;
+      if (email === "admin@greenharvest.com" && pass === "Admin@123") {
+        localStorage.setItem("gh_admin", "true");
+        location.href = "admin-dashboard.html";
+      } else {
+        alert("Invalid demo admin credentials.");
+      }
+    });
+  </script>
+</body>
+</html>

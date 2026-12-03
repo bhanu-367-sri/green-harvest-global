@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Green Harvest Global</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="app-body">
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark mini">GH</div>
+    <div><strong>Green Harvest Global</strong><small>Admin Panel</small></div>
+  </div>
+  <button class="logout" onclick="adminLogout()">Logout</button>
+</header>
+
+<main class="admin-main">
+  <div class="admin-title">
+    <div><span class="eyebrow">ADMIN CONTROL CENTER</span><h1>Marketplace Management</h1></div>
+    <button class="primary-btn" onclick="openProductForm()">+ Add Product</button>
+  </div>
+
+  <section class="stats">
+    <div class="stat"><span>Products</span><strong id="statProducts">0</strong></div>
+    <div class="stat"><span>Orders</span><strong id="statOrders">0</strong></div>
+    <div class="stat"><span>Cart Items</span><strong id="statCart">0</strong></div>
+    <div class="stat"><span>Currency</span><strong>INR</strong></div>
+  </section>
+
+  <section class="admin-card">
+    <div class="section-head"><div><h2>Product Inventory</h2><p>Manage selling price and available quantity in tons.</p></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Product</th><th>Category</th><th>Price / Ton</th><th>Available Tons</th><th>Actions</th></tr></thead>
+        <tbody id="productTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="admin-card">
+    <div class="section-head"><div><h2>Recent Orders</h2><p>Orders placed from the marketplace.</p></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Order</th><th>Customer</th><th>Products</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody id="ordersTable"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div id="productModal" class="modal hidden">
+  <div class="modal-box">
+    <button class="close" onclick="closeProductForm()">×</button>
+    <h2 id="formTitle">Add Product</h2>
+    <form id="productForm">
+      <input type="hidden" id="editId">
+      <label>Product Name</label><input id="pName" required>
+      <label>Category</label>
+      <select id="pCategory"><option>Vegetables</option><option>Fruits</option><option>Grains</option><option>Pulses</option></select>
+      <label>Price (₹ per ton)</label><input id="pPrice" type="number" min="1" required>
+      <label>Available Quantity (tons)</label><input id="pStock" type="number" min="0" step="0.01" required>
+      <label>Image file name (inside assets)</label><input id="pImage" placeholder="green-chilli.jpg">
+      <button class="primary-btn" type="submit">Save Product</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const defaultProducts = [
+  {id:1,name:"Green Chilli",category:"Vegetables",price:14500,stock:18,image:"green-chilli.jpg"},
+  {id:2,name:"Coriander Bunch",category:"Vegetables",price:31000,stock:4,image:"coriander.jpg"},
+  {id:3,name:"Red Onion",category:"Vegetables",price:68000,stock:42,image:"onion.jpg"},
+  {id:4,name:"Desi Tomato",category:"Vegetables",price:28000,stock:25,image:"tomato.jpg"},
+  {id:5,name:"Banana",category:"Fruits",price:44000,stock:12,image:"banana.jpg"},
+  {id:6,name:"Potato",category:"Vegetables",price:36000,stock:31,image:"potato.jpg"},
+  {id:7,name:"Basmati Rice",category:"Grains",price:92000,stock:80,image:"tomato.jpg"},
+  {id:8,name:"Toor Dal",category:"Pulses",price:118000,stock:35,image:"onion.jpg"}
+];
+
+function getProducts(){
+  const saved = localStorage.getItem("gh_products");
+  if(!saved) localStorage.setItem("gh_products", JSON.stringify(defaultProducts));
+  return JSON.parse(localStorage.getItem("gh_products"));
+}
+function saveProducts(p){localStorage.setItem("gh_products",JSON.stringify(p));}
+
+function renderAdmin(){
+  const products=getProducts();
+  document.getElementById("statProducts").textContent=products.length;
+  const cart=JSON.parse(localStorage.getItem("gh_cart")||"[]");
+  document.getElementById("statCart").textContent=cart.reduce((a,b)=>a+b.qty,0);
+  const orders=JSON.parse(localStorage.getItem("gh_orders")||"[]");
+  document.getElementById("statOrders").textContent=orders.length;
+  document.getElementById("productTable").innerHTML=products.map(p=>`
+    <tr><td><b>${p.name}</b></td><td>${p.category}</td><td>₹${p.price.toLocaleString("en-IN")}</td>
+    <td>${p.stock} T</td><td><button class="small-btn" onclick="editProduct(${p.id})">Edit</button>
+    <button class="danger-btn" onclick="deleteProduct(${p.id})">Delete</button></td></tr>`).join("");
+  document.getElementById("ordersTable").innerHTML=orders.slice().reverse().map(o=>`
+    <tr><td>${o.id}</td><td>${o.customer}</td><td>${o.items.map(i=>i.name+" ("+i.qty+" T)").join(", ")}</td>
+    <td>₹${o.total.toLocaleString("en-IN")}</td><td><span class="status">${o.status}</span></td></tr>`).join("") || `<tr><td colspan="5">No orders yet.</td></tr>`;
+}
+function openProductForm(id=null){
+  document.getElementById("productModal").classList.remove("hidden");
+  document.getElementById("formTitle").textContent=id?"Edit Product":"Add Product";
+  document.getElementById("editId").value=id||"";
+  if(id){
+    const p=getProducts().find(x=>x.id===id);
+    pName.value=p.name;pCategory.value=p.category;pPrice.value=p.price;pStock.value=p.stock;pImage.value=p.image||"";
+  }else document.getElementById("productForm").reset();
+}
+function closeProductForm(){document.getElementById("productModal").classList.add("hidden");}
+function editProduct(id){openProductForm(id);}
+function deleteProduct(id){
+  if(confirm("Delete this product?")){saveProducts(getProducts().filter(p=>p.id!==id));renderAdmin();}
+}
+document.getElementById("productForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const products=getProducts(), id=Number(editId.value);
+  const item={id:id||Date.now(),name:pName.value.trim(),category:pCategory.value,price:Number(pPrice.value),stock:Number(pStock.value),image:pImage.value.trim()||"tomato.jpg"};
+  if(id){const i=products.findIndex(p=>p.id===id);products[i]=item;} else products.push(item);
+  saveProducts(products);closeProductForm();renderAdmin();
+});
+function adminLogout(){localStorage.removeItem("gh_admin");location.href="admin-login.html";}
+renderAdmin();
+</script>
+</body>
+</html>

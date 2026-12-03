@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Login | Green Harvest Global</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="auth-page">
+  <div class="auth-box">
+    <a href="index.html" class="back">← Back</a>
+    <div class="logo-small">GH</div>
+    <h2>User Login</h2>
+    <p>Buy farm products directly from Green Harvest Global.</p>
+    <form id="userLoginForm">
+      <label>Email or Mobile</label>
+      <input id="userId" required placeholder="Enter email or mobile">
+      <label>Password</label>
+      <input id="userPassword" type="password" required placeholder="Enter password">
+      <button class="primary-btn" type="submit">Login</button>
+    </form>
+    <div class="demo-note">Demo: enter any non-empty email/mobile and password.</div>
+  </div>
+  <script>
+    document.getElementById("userLoginForm").addEventListener("submit", e => {
+      e.preventDefault();
+      localStorage.setItem("gh_loggedIn","true");
+      location.href = "user-demo.html";
+    });
+  </script>
+</body>
+</html>

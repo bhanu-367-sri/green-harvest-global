@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace | Green Harvest Global</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="app-body">
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-mark mini">GH</div>
+        <div>
+            <strong style="color: black;">Green Harvest Global</strong>
+            <small>Farm to World</small>
+        </div>
+    </div>
+
+    <div class="auth-buttons">
+        <a href="user-login.html" class="login-btn">Login</a>
+        <a href="register.html" class="signup-btn">Create Account</a>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div>
+            <span class="eyebrow">FARM TO WORLD</span>
+            <h1>Fresh harvest, <br>delivered in tons.</h1>
+            <p>
+                Source vegetables, fruits, grains and farm produce
+                directly for bulk purchase and export.
+            </p>
+        </div>
+
+        <div class="hero-badge">
+            🌾<br>
+            <b>Bulk<br>Marketplace</b>
+        </div>
+    </section>
+
+    <section class="search-area">
+        <input
+            id="search"
+            placeholder="Search for onion, tomato, chilli and more..."
+            oninput="renderProducts()">
+    </section>
+
+    <div class="categories" id="categories">
+        <button class="active" data-cat="All">All</button>
+        <button data-cat="Vegetables">Vegetables</button>
+        <button data-cat="Fruits">Fruits</button>
+        <button data-cat="Grains">Grains</button>
+        <button data-cat="Pulses">Pulses</button>
+    </div>
+
+    <section class="section-head">
+        <div>
+            <h2>Farm-fresh products</h2>
+            <p>Prices and quantities are shown in metric tons.</p>
+        </div>
+
+        <button class="cart-btn" onclick="openCart()">
+            🛒 Cart <span id="cartCount">0</span>
+        </button>
+    </section>
+
+    <section id="productGrid" class="product-grid"></section>
+</main>
+
+<div id="cartModal" class="modal hidden">
+    <div class="modal-box">
+        <button class="close" onclick="closeCart()">×</button>
+
+        <h2>Your Cart</h2>
+        <div id="cartItems"></div>
+
+        <div class="cart-total">
+            <span>Total</span>
+            <strong id="cartTotal">₹0</strong>
+        </div>
+
+        <button class="primary-btn" onclick="placeOrder()">
+            Place Order
+        </button>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <a class="active">⌂<span>Home</span></a>
+    <a onclick="openCart()">🛒<span>Cart</span></a>
+    <a href="index.html">◉<span>Account</span></a>
+    <a onclick="logout()">↪<span>Logout</span></a>
+</nav>
+
+<script src="app.js"></script>
+
+</body>
+</html>
